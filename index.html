@@ -1,23 +1,26 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>百鬼退散 · 怪谈 Roguelike</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#141118" />
+  <title>百鬼退散：凪</title>
   <style>
     :root {
-      --bg-dark: #120b0d;
-      --bg-card: #1d1215;
-      --bg-panel: #26171b;
-      --crimson: #b8292f;
-      --crimson-bright: #e03e46;
+      --bg: #141118;
+      --panel: #1e1924;
+      --panel-2: #272130;
+      --border: #3a3147;
+      --text: #f3eef8;
+      --muted: #a69bb3;
+      --crimson: #c93b3b;
+      --crimson-bright: #e64c4c;
       --gold: #e6b85c;
-      --gold-dim: #9c7a38;
-      --text-main: #f4ece6;
-      --text-muted: #b5a29a;
-      --jade: #3ca378;
-      --border: rgba(230, 184, 92, 0.24);
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      --sakura: #f4b8c8;
+      --jade: #58b895;
+      --blue: #6da5e8;
     }
 
     * {
@@ -29,773 +32,879 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      height: 100%;
-      background: radial-gradient(circle at top, #241116 0%, var(--bg-dark) 72%);
-      color: var(--text-main);
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-      overflow: hidden;
+      overflow-x: hidden;
     }
 
-    /* 开屏遮罩（已移除 bi） */
-    #splash-screen {
+    /* 开屏动画 */
+    #splash {
       position: fixed;
       inset: 0;
       z-index: 999;
-      background: radial-gradient(circle at 50% 42%, #2a1015 0%, #0d0709 80%);
+      background: radial-gradient(circle at 50% 42%, #241926 0%, #120f16 72%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 20px;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-      cursor: pointer;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
     }
 
-    #splash-screen.hide {
+    #splash.hide {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
 
-    .zhan-badge {
-      width: 108px;
-      height: 108px;
+    .crest-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+    }
+
+    .crest {
+      width: 104px;
+      height: 104px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #e4434b 0%, #991b22 72%, #5e0e13 100%);
+      background: radial-gradient(circle at 35% 30%, #e04848, #8f1d1d 78%);
       border: 3px solid var(--gold);
-      box-shadow: 0 0 36px rgba(224, 62, 70, 0.48), inset 0 0 14px rgba(255, 226, 150, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 52px;
+      box-shadow: 0 0 28px rgba(230, 184, 92, 0.28), inset 0 0 14px rgba(0, 0, 0, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 46px;
       font-weight: 800;
-      color: #fff2cc;
-      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
-      animation: pulseBadge 2.2s infinite ease-in-out;
+      color: #fff3d6;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      transform: scale(0.92);
+      animation: crestIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .slash-line {
+      position: absolute;
+      width: 165px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(255, 232, 180, 0.9), transparent);
+      transform: rotate(-28deg) scaleX(0);
+      opacity: 0;
+      animation: slashSweep 0.7s ease-out 0.28s forwards;
     }
 
     .splash-title {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: 6px;
-      color: var(--text-main);
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+      margin-top: 20px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: var(--text);
+      opacity: 0;
+      transform: translateY(8px);
+      animation: titleFade 0.55s ease 0.42s forwards;
     }
 
-    .splash-hint {
-      font-size: 12px;
-      color: var(--gold-dim);
-      letter-spacing: 2px;
-      margin-top: 6px;
+    @keyframes crestIn {
+      to { transform: scale(1); }
     }
-
-    @keyframes pulseBadge {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
+    @keyframes slashSweep {
+      0% { opacity: 0; transform: rotate(-28deg) scaleX(0.1); }
+      45% { opacity: 1; transform: rotate(-28deg) scaleX(1.1); }
+      100% { opacity: 0; transform: rotate(-28deg) scaleX(1.25); }
+    }
+    @keyframes titleFade {
+      to { opacity: 1; transform: translateY(0); }
     }
 
     /* 主容器 */
-    .app-shell {
+    .app {
       max-width: 520px;
-      height: 100%;
       margin: 0 auto;
+      min-height: 100dvh;
+      padding: 12px 12px 78px;
       display: flex;
       flex-direction: column;
-      position: relative;
+      gap: 10px;
     }
 
-    .top-bar {
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
-      background: rgba(20, 11, 14, 0.88);
-      border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(8px);
       gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
     }
 
-    .hero-summary {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    .hero-name-row {
+    .hero-meta .name {
+      font-size: 16px;
+      font-weight: 700;
       display: flex;
       align-items: center;
       gap: 8px;
-      font-weight: 700;
-      font-size: 15px;
     }
 
-    .pill {
+    .badge-nagi {
       font-size: 11px;
       padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(230, 184, 92, 0.14);
-      border: 1px solid rgba(230, 184, 92, 0.35);
+      background: rgba(230, 184, 92, 0.15);
+      border: 1px solid rgba(230, 184, 92, 0.45);
       color: var(--gold);
+      font-weight: 600;
+    }
+
+    .hero-meta .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 12px;
+      color: var(--gold);
+      font-weight: 600;
       white-space: nowrap;
     }
 
-    .stat-chips {
-      display: flex;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--text-muted);
-      flex-wrap: wrap;
-    }
-
-    .stat-chips span strong {
-      color: var(--text-main);
-    }
-
-    .top-actions {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
     .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
       border: 1px solid var(--border);
-      background: var(--bg-panel);
-      color: var(--gold);
+      background: var(--panel-2);
+      color: var(--text);
       font-size: 14px;
       cursor: pointer;
       display: grid;
       place-items: center;
     }
 
-    .icon-btn:active {
-      transform: scale(0.95);
-    }
-
-    /* 内容区 */
-    .main-content {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 14px 82px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .tab-view {
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .tab-view.active {
-      display: flex;
-    }
-
-    /* 战斗舞台 */
-    .battle-stage {
-      position: relative;
-      border-radius: 16px;
-      overflow: hidden;
+    .stats-card {
+      background: var(--panel);
       border: 1px solid var(--border);
-      background: linear-gradient(180deg, #2b1829 0%, #3d1e2b 55%, #231519 100%);
-      box-shadow: var(--shadow);
-      padding: 14px;
-      min-height: 236px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .battle-stage.shake {
-      animation: stageShake 0.24s ease;
-    }
-
-    @keyframes stageShake {
-      0%, 100% { transform: translate(0, 0); }
-      25% { transform: translate(-5px, 3px); }
-      50% { transform: translate(5px, -3px); }
-      75% { transform: translate(-3px, -2px); }
-    }
-
-    .stage-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 2;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: grid;
       gap: 8px;
     }
 
-    .enemy-title {
-      font-weight: 700;
-      font-size: 15px;
-      display: flex;
+    .stat-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 78px;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      font-size: 12px;
     }
 
-    .intent-badge {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(18, 11, 13, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #ffd599;
+    .stat-label {
+      color: var(--muted);
     }
 
-    .arena-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      padding: 14px 4px 8px;
-      z-index: 2;
-      position: relative;
-    }
-
-    .combatant {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      width: 118px;
-    }
-
-    .sprite-box {
-      width: 78px;
-      height: 78px;
-      border-radius: 18px;
-      background: rgba(15, 9, 12, 0.52);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 42px;
-      position: relative;
-      transition: transform 0.16s ease, filter 0.16s ease;
-    }
-
-    .sprite-box.hit {
-      filter: brightness(1.8);
-      transform: scale(0.92);
-    }
-
-    .hp-bar-wrap {
-      width: 100%;
-      height: 9px;
-      background: rgba(0, 0, 0, 0.55);
+    .bar {
+      height: 8px;
+      background: #120f17;
       border-radius: 999px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.05);
     }
 
-    .hp-bar-fill {
+    .bar-fill {
       height: 100%;
-      background: linear-gradient(90deg, #d9383a, #ff6b57);
+      border-radius: 999px;
       transition: width 0.25s ease;
     }
 
-    .hp-bar-fill.player {
-      background: linear-gradient(90deg, #2b8a63, #52d198);
-    }
+    .hp-fill { background: linear-gradient(90deg, #c93b3b, #f06565); }
+    .sp-fill { background: linear-gradient(90deg, #3a7bd5, #74b9ff); }
+    .xp-fill { background: linear-gradient(90deg, #38a169, #68d391); }
 
-    .hp-text {
+    .stat-val {
+      text-align: right;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
       font-size: 11px;
-      color: var(--text-muted);
     }
 
-    .float-dmg {
+    /* 像素夜幕场景 */
+    .scene-box {
+      position: relative;
+      height: 196px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: linear-gradient(180deg, #16182c 0%, #251d3a 62%, #1d1826 100%);
+    }
+
+    .scene-hud-top {
       position: absolute;
-      top: -12px;
-      right: 4px;
-      font-weight: 800;
-      font-size: 16px;
-      color: #ffe270;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
-      animation: floatUp 0.75s forwards;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       pointer-events: none;
     }
 
-    .float-dmg.crit {
-      color: #ff5964;
-      font-size: 20px;
+    .scene-tag {
+      background: rgba(15, 13, 22, 0.72);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      color: var(--sakura);
     }
 
+    .scene-tag.calm {
+      color: var(--jade);
+    }
+
+    .moon {
+      position: absolute;
+      top: 24px;
+      right: 36px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #fff4cf;
+      box-shadow: 0 0 22px rgba(255, 244, 207, 0.45);
+    }
+
+    .torii {
+      position: absolute;
+      bottom: 42px;
+      right: 78px;
+      width: 54px;
+      height: 52px;
+      opacity: 0.72;
+    }
+
+    .torii::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -6px;
+      right: -6px;
+      height: 8px;
+      background: #b83232;
+      border-radius: 3px;
+    }
+
+    .torii::after {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: #9e2828;
+    }
+
+    .torii-pillar-l, .torii-pillar-r {
+      position: absolute;
+      top: 6px;
+      bottom: 0;
+      width: 6px;
+      background: #a62b2b;
+    }
+    .torii-pillar-l { left: 8px; }
+    .torii-pillar-r { right: 8px; }
+
+    .ground {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 42px;
+      background: repeating-linear-gradient(
+        90deg,
+        #2b2538 0px,
+        #2b2538 22px,
+        #221d2d 22px,
+        #221d2d 24px
+      );
+      border-top: 2px solid #483e5c;
+    }
+
+    /* 像素勇者与魔物 */
+    .actor {
+      position: absolute;
+      bottom: 42px;
+      z-index: 3;
+      transition: transform 0.16s ease;
+    }
+
+    .hero-sprite {
+      left: 34px;
+      width: 34px;
+      height: 46px;
+    }
+
+    .hero-hat {
+      width: 36px;
+      height: 7px;
+      background: #222533;
+      border-radius: 3px;
+      margin: 0 auto;
+    }
+    .hero-head {
+      width: 20px;
+      height: 16px;
+      background: #f5cba7;
+      margin: 0 auto;
+      border-radius: 2px;
+      position: relative;
+    }
+    .hero-head::before, .hero-head::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      width: 3px;
+      height: 3px;
+      background: #1b1824;
+    }
+    .hero-head::before { left: 4px; }
+    .hero-head::after { right: 4px; }
+
+    .hero-body {
+      width: 24px;
+      height: 16px;
+      background: #475b96;
+      margin: 1px auto 0;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .hero-sword {
+      position: absolute;
+      right: -14px;
+      top: 3px;
+      width: 18px;
+      height: 3px;
+      background: #dce6f7;
+      border-radius: 2px;
+      transform-origin: left center;
+      transition: transform 0.14s ease;
+    }
+
+    .lunge .hero-sprite {
+      transform: translateX(34px);
+    }
+    .lunge .hero-sword {
+      transform: rotate(-38deg) scaleX(1.25);
+    }
+
+    .enemy-sprite {
+      right: 38px;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+      animation: bobIdle 2s ease-in-out infinite;
+    }
+
+    .enemy-sprite.hit {
+      animation: hitShake 0.24s ease;
+    }
+
+    .enemy-hp-mini {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 46px;
+      height: 5px;
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .enemy-hp-mini > i {
+      display: block;
+      height: 100%;
+      background: #ff6b6b;
+      transition: width 0.2s ease;
+    }
+
+    @keyframes bobIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes hitShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .sakura-petal {
+      position: absolute;
+      top: -12px;
+      width: 7px;
+      height: 5px;
+      background: var(--sakura);
+      border-radius: 80% 0 80% 0;
+      opacity: 0.7;
+      pointer-events: none;
+      animation: fallPetal linear forwards;
+    }
+    @keyframes fallPetal {
+      to {
+        transform: translate3d(-28px, 215px, 0) rotate(220deg);
+        opacity: 0;
+      }
+    }
+
+    .float-text {
+      position: absolute;
+      z-index: 6;
+      font-weight: 800;
+      font-size: 14px;
+      pointer-events: none;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      animation: floatUp 0.75s ease-out forwards;
+    }
     @keyframes floatUp {
       0% { opacity: 1; transform: translateY(0) scale(0.95); }
       100% { opacity: 0; transform: translateY(-28px) scale(1.08); }
     }
 
-    /* 灵力槽与动作按钮 */
-    .card {
-      background: var(--bg-card);
+    /* 凪之会心条（轻度节奏手感） */
+    .nagi-timing {
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      box-shadow: var(--shadow);
-    }
-
-    .spirit-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .spirit-pips {
-      display: flex;
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: grid;
       gap: 6px;
     }
 
-    .pip {
-      width: 18px;
-      height: 10px;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(230, 184, 92, 0.3);
-      transition: all 0.2s ease;
+    .timing-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
     }
 
-    .pip.active {
-      background: linear-gradient(90deg, #e6b85c, #ffe39f);
-      box-shadow: 0 0 8px rgba(230, 184, 92, 0.65);
+    .timing-track {
+      position: relative;
+      height: 14px;
+      background: #120f17;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      overflow: hidden;
     }
 
-    .action-grid {
+    .timing-sweet {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 56%;
+      width: 22%;
+      background: rgba(230, 184, 92, 0.32);
+      border-left: 1px solid var(--gold);
+      border-right: 1px solid var(--gold);
+    }
+
+    .timing-cursor {
+      position: absolute;
+      top: 1px;
+      bottom: 1px;
+      width: 6px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 0 8px #fff;
+      left: 0%;
+    }
+
+    /* 出手流派选择 */
+    .stance-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    .act-btn {
+    .stance-btn {
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 6px;
-      background: var(--bg-panel);
-      color: var(--text-main);
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 12px;
+      text-align: left;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    .act-btn:active:not(:disabled) {
-      transform: scale(0.96);
+    .stance-btn.active {
+      border-color: var(--gold);
+      background: rgba(230, 184, 92, 0.12);
     }
 
-    .act-btn:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-    }
-
-    .act-btn.primary {
-      background: linear-gradient(180deg, #c9323a 0%, #991e25 100%);
-      border-color: rgba(255, 210, 150, 0.45);
-    }
-
-    .act-btn.skill {
-      background: linear-gradient(180deg, #7c4d12 0%, #543209 100%);
-      border-color: rgba(230, 184, 92, 0.55);
-    }
-
-    .act-title {
-      font-weight: 700;
+    .stance-btn strong {
+      display: block;
       font-size: 13px;
+      margin-bottom: 2px;
     }
 
-    .act-sub {
+    .stance-btn span {
+      color: var(--muted);
       font-size: 11px;
-      color: rgba(255, 244, 224, 0.8);
+    }
+
+    /* 主操作按钮 */
+    .main-action {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 220, 180, 0.25);
+      background: linear-gradient(180deg, var(--crimson-bright), var(--crimson));
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(201, 59, 59, 0.35);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .main-action:active {
+      transform: scale(0.985);
     }
 
     .log-box {
-      font-size: 12px;
-      line-height: 1.5;
-      color: var(--text-muted);
-      max-height: 92px;
-      overflow-y: auto;
-    }
-
-    .log-line {
-      margin-bottom: 4px;
-    }
-
-    .log-line strong {
-      color: var(--gold);
-    }
-
-    /* 3选1 秘术弹窗 */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(7, 4, 5, 0.82);
-      z-index: 500;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      backdrop-filter: blur(4px);
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--bg-card);
-      border: 1px solid var(--gold);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: var(--shadow);
-    }
-
-    .modal-title {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--gold);
-      text-align: center;
-    }
-
-    .relic-choice {
+      background: var(--panel);
       border: 1px solid var(--border);
-      background: var(--bg-panel);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      min-height: 44px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: border-color 0.15s ease, transform 0.12s ease;
     }
 
-    .relic-choice:hover {
-      border-color: var(--gold);
-      transform: translateY(-1px);
-    }
-
-    .relic-name {
-      font-weight: 700;
-      font-size: 14px;
-      color: var(--text-main);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .relic-desc {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    /* 列表与网格 */
-    .section-title {
+    .card-title {
       font-size: 14px;
       font-weight: 700;
-      color: var(--gold);
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .mini-item {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+    .quest-item, .dex-item, .shop-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       font-size: 12px;
     }
-
-    .mini-item.locked {
-      opacity: 0.45;
+    .quest-item:last-child, .dex-item:last-child, .shop-item:last-child {
+      border-bottom: none;
     }
 
-    .btn-sm {
+    .mini-btn {
       padding: 6px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--bg-panel);
-      color: var(--text-main);
+      background: var(--panel-2);
+      color: var(--text);
       font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    .btn-sm.gold {
-      background: rgba(230, 184, 92, 0.18);
-      border-color: var(--gold);
+    .mini-btn.gold {
+      border-color: rgba(230, 184, 92, 0.5);
       color: var(--gold);
-      font-weight: 700;
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
     }
 
     /* 底部导航 */
     .bottom-nav {
       position: fixed;
+      left: 0;
+      right: 0;
       bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 520px;
-      background: rgba(17, 10, 12, 0.95);
+      z-index: 50;
+      background: rgba(20, 17, 24, 0.94);
+      backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px env(safe-area-inset-bottom, 8px);
-      z-index: 100;
-      backdrop-filter: blur(10px);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     }
 
     .nav-btn {
-      background: transparent;
+      background: none;
       border: none;
-      color: var(--text-muted);
+      color: var(--muted);
       font-size: 11px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      padding: 4px 2px;
+      gap: 2px;
+      padding: 4px 0;
       cursor: pointer;
-    }
-
-    .nav-btn span.ico {
-      font-size: 17px;
     }
 
     .nav-btn.active {
       color: var(--gold);
       font-weight: 700;
     }
+
+    .nav-btn span:first-child {
+      font-size: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    textarea.save-io {
+      width: 100%;
+      min-height: 76px;
+      background: #120f17;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 11px;
+      margin-top: 6px;
+    }
   </style>
 </head>
 <body>
-  <!-- 开屏界面：已移除 bi -->
-  <div id="splash-screen" onclick="dismissSplash()">
-    <div class="zhan-badge">斬</div>
-    <div class="splash-title">百鬼退散</div>
-    <div class="splash-hint">轻触进入夜幕讨伐</div>
+  <!-- 开屏画面（已移除 by bi，标题为百鬼退散：凪） -->
+  <div id="splash" aria-label="百鬼退散：凪">
+    <div class="crest-wrap">
+      <div class="crest">斬</div>
+      <div class="slash-line"></div>
+    </div>
+    <div class="splash-title">百鬼退散：凪</div>
   </div>
 
-  <div class="app-shell">
+  <div class="app">
     <!-- 顶部状态栏 -->
-    <header class="top-bar">
-      <div class="hero-summary">
-        <div class="hero-name-row">
+    <header class="topbar">
+      <div class="hero-meta">
+        <div class="name">
           <span>勇者</span>
-          <span class="pill" id="run-stage-pill">第 1 层 · 寅时</span>
-          <span class="pill" id="streak-pill">连胜 0</span>
+          <span class="badge-nagi" id="nagiBadge">凪 · 闲适</span>
         </div>
-        <div class="stat-chips">
-          <span>攻 <strong id="stat-atk">18</strong></span>
-          <span>暴 <strong id="stat-crit">15%</strong></span>
-          <span>魂玉 <strong id="stat-soul">0</strong></span>
-          <span>委托 <strong id="quest-progress">0/3</strong></span>
-        </div>
+        <div class="sub" id="heroSub">Lv.1 见习除妖人 · 图鉴羁绊 +0%</div>
       </div>
-      <div class="top-actions">
-        <button class="icon-btn" id="sound-toggle" title="音效开关" onclick="toggleSound()">🔊</button>
-        <button class="icon-btn" title="重开本局" onclick="startNewRun(true)">↻</button>
+      <div class="top-right">
+        <div class="pill" id="coinPill">文钱 30</div>
+        <button class="icon-btn" id="soundBtn" title="音效开关">♪</button>
       </div>
     </header>
 
-    <!-- 主内容区 -->
-    <main class="main-content">
-      <!-- 1. 讨伐 Tab -->
-      <section class="tab-view active" id="tab-battle">
-        <div class="battle-stage" id="battle-stage">
-          <div class="stage-header">
-            <div class="enemy-title">
-              <span id="enemy-emoji">👺</span>
-              <span id="enemy-name">夜行鸦天狗</span>
-              <span class="pill" id="enemy-tag">疾风</span>
-            </div>
-            <div class="intent-badge" id="enemy-intent">意图：利爪挥击</div>
-          </div>
+    <!-- 数值条 -->
+    <section class="stats-card">
+      <div class="stat-row">
+        <span class="stat-label">体力</span>
+        <div class="bar"><div class="bar-fill hp-fill" id="hpBar"></div></div>
+        <span class="stat-val" id="hpText">100/100</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">灵力</span>
+        <div class="bar"><div class="bar-fill sp-fill" id="spBar"></div></div>
+        <span class="stat-val" id="spText">50/50</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">修为</span>
+        <div class="bar"><div class="bar-fill xp-fill" id="xpBar"></div></div>
+        <span class="stat-val" id="xpText">0/40</span>
+      </div>
+    </section>
 
-          <div class="arena-row">
-            <div class="combatant">
-              <div class="sprite-box" id="player-sprite">🥷</div>
-              <div class="hp-bar-wrap">
-                <div class="hp-bar-fill player" id="player-hp-bar" style="width: 100%;"></div>
-              </div>
-              <div class="hp-text" id="player-hp-text">100 / 100</div>
-            </div>
-
-            <div class="combatant">
-              <div class="sprite-box" id="enemy-sprite">👺</div>
-              <div class="hp-bar-wrap">
-                <div class="hp-bar-fill" id="enemy-hp-bar" style="width: 100%;"></div>
-              </div>
-              <div class="hp-text" id="enemy-hp-text">65 / 65</div>
-            </div>
-          </div>
+    <!-- Tab 1: 讨伐 -->
+    <main id="tab-hunt">
+      <div class="scene-box" id="sceneBox">
+        <div class="scene-hud-top">
+          <div class="scene-tag" id="waveTag">夜幕进度 0/5 · 樱径</div>
+          <div class="scene-tag calm" id="streakTag">连斩 0</div>
+        </div>
+        <div class="moon"></div>
+        <div class="torii">
+          <div class="torii-pillar-l"></div>
+          <div class="torii-pillar-r"></div>
         </div>
 
-        <div class="card">
-          <div class="spirit-row">
-            <span>灵力（释放居合/秘术）· 连击 <strong id="combo-count">0</strong></span>
-            <div class="spirit-pips" id="spirit-pips"></div>
-          </div>
-          <div class="action-grid">
-            <button class="act-btn primary" id="btn-slash" onclick="playerSlash()">
-              <span class="act-title">拔刀斩击</span>
-              <span class="act-sub">+1 灵力 · 连击</span>
-            </button>
-            <button class="act-btn skill" id="btn-iaido" onclick="playerIaido()">
-              <span class="act-title">居合·一闪</span>
-              <span class="act-sub">耗 2 灵 · 2.1倍伤</span>
-            </button>
-            <button class="act-btn" id="btn-guard" onclick="playerGuard()">
-              <span class="act-title">凝神调息</span>
-              <span class="act-sub">+2 灵 · 护盾+14</span>
-            </button>
-          </div>
+        <div class="actor hero-sprite">
+          <div class="hero-hat"></div>
+          <div class="hero-head"></div>
+          <div class="hero-body"><div class="hero-sword"></div></div>
         </div>
 
-        <div class="card">
-          <div class="section-title">
-            <span>夜行战报</span>
-            <span style="font-size: 11px; color: var(--text-muted);" id="run-relics-count">已得秘术 0</span>
-          </div>
-          <div class="log-box" id="battle-log"></div>
+        <div class="actor enemy-sprite" id="enemySprite">
+          <div class="enemy-hp-mini"><i id="enemyHpBar" style="width:100%"></i></div>
+          <span id="enemyEmoji">🏮</span>
         </div>
-      </section>
 
-      <!-- 2. 手记 Tab -->
-      <section class="tab-view" id="tab-notes">
-        <div class="card">
-          <div class="section-title">本局秘术构筑</div>
-          <div id="active-relics-list" class="grid-2"></div>
-        </div>
-        <div class="card">
-          <div class="section-title">今日委托（完成奖励魂玉）</div>
-          <div id="quest-list" style="display:flex;flex-direction:column;gap:8px;font-size:13px;"></div>
-        </div>
-      </section>
+        <div class="ground"></div>
+      </div>
 
-      <!-- 3. 图鉴 Tab -->
-      <section class="tab-view" id="tab-codex">
-        <div class="card">
-          <div class="section-title">百鬼图鉴</div>
-          <div id="codex-list" class="grid-2"></div>
+      <!-- 凪之会心时机条 -->
+      <div class="nagi-timing">
+        <div class="timing-head">
+          <span style="color:var(--gold);font-weight:700;">凪之会心区（亮区出手暴击×1.6）</span>
+          <span id="timingHint" style="color:var(--muted);">随缘点也行，稳稳退散</span>
         </div>
-      </section>
+        <div class="timing-track">
+          <div class="timing-sweet"></div>
+          <div class="timing-cursor" id="timingCursor"></div>
+        </div>
+      </div>
 
-      <!-- 4. 道具 / 局外强化 Tab -->
-      <section class="tab-view" id="tab-items">
-        <div class="card">
-          <div class="section-title">
-            <span>神龛永久强化</span>
-            <span class="pill" id="soul-shop-label">魂玉 0</span>
-          </div>
-          <div id="upgrade-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
-      </section>
+      <!-- 轻松流派抉择 -->
+      <div class="stance-row">
+        <button class="stance-btn active" id="stanceNormal" onclick="setStance('normal')">
+          <strong>常式 · 轻剑</strong>
+          <span>不耗灵力，稳步推进</span>
+        </button>
+        <button class="stance-btn" id="stanceNagi" onclick="setStance('nagi')">
+          <strong>凪式 · 居合</strong>
+          <span>耗15灵力，伤害×1.55</span>
+        </button>
+      </div>
 
-      <!-- 5. 设置 Tab -->
-      <section class="tab-view" id="tab-settings">
-        <div class="card">
-          <div class="section-title">存档与设定</div>
-          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
-            <div>当前战绩：最高层数 <strong id="best-floor-text">1</strong> · 累计讨伐 <strong id="total-kills-text">0</strong></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn-sm gold" onclick="exportSave()">复制存档 JSON</button>
-              <button class="btn-sm" onclick="resetAllData()">清空全部存档</button>
-            </div>
-            <div id="save-msg" style="font-size:12px;color:var(--jade);"></div>
-          </div>
+      <button class="main-action" id="encounterBtn" onclick="doEncounter()">遭遇魔物</button>
+
+      <div class="log-box" id="logBox">夜风轻拂樱径，点「遭遇魔物」开始轻松退散百鬼吧。</div>
+
+      <div class="card" style="margin-top:8px;">
+        <div class="card-title">
+          <span>今日委托</span>
+          <span id="questProgressText" style="color:var(--gold);font-size:12px;">0 / 3</span>
         </div>
-      </section>
+        <div id="questList"></div>
+      </div>
     </main>
 
-    <!-- 底部导航 -->
-    <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="battle" onclick="switchTab('battle', this)">
-        <span class="ico">⚔️</span><span>讨伐</span>
-      </button>
-      <button class="nav-btn" data-tab="notes" onclick="switchTab('notes', this)">
-        <span class="ico">📜</span><span>手记</span>
-      </button>
-      <button class="nav-btn" data-tab="codex" onclick="switchTab('codex', this)">
-        <span class="ico">📖</span><span>图鉴</span>
-      </button>
-      <button class="nav-btn" data-tab="items" onclick="switchTab('items', this)">
-        <span class="ico">⛩️</span><span>神龛</span>
-      </button>
-      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings', this)">
-        <span class="ico">⚙️</span><span>设置</span>
-      </button>
-    </nav>
+    <!-- Tab 2: 手记 -->
+    <section id="tab-log" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>凪之手记 · 玩法与提示</span></div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.65;margin:0;">
+          1. <b>凪之会心</b>：游标滑过金色区间时点「遭遇魔物」（或按空格），可触发会心与连斩加成；就算错过也不会惩罚，轻松玩就好。<br>
+          2. <b>流派切换</b>：「常式 · 轻剑」省灵力，「凪式 · 居合」爆发高，灵力不足会自动回气。<br>
+          3. <b>夜幕与图鉴</b>：每击败 5 只魔物完成一段夜幕并获得额外赏钱；解锁图鉴还能提升全局攻击加成。
+        </p>
+      </div>
+    </section>
+
+    <!-- Tab 3: 图鉴 -->
+    <section id="tab-dex" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>百鬼图鉴</span>
+          <span id="dexCountText" style="color:var(--sakura);font-size:12px;">0 / 6</span>
+        </div>
+        <div id="dexList"></div>
+      </div>
+    </section>
+
+    <!-- Tab 4: 道具 -->
+    <section id="tab-shop" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>神社补给与修习</span></div>
+        <div id="shopList"></div>
+      </div>
+    </section>
+
+    <!-- Tab 5: 设置 -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>存档与设置</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="mini-btn gold" onclick="exportSave()">导出存档 JSON</button>
+          <button class="mini-btn" onclick="importSave()">导入存档</button>
+          <button class="mini-btn" onclick="resetSave()">重置进度</button>
+        </div>
+        <textarea class="save-io" id="saveTextarea" placeholder="导出/导入存档 JSON 文本..."></textarea>
+        <div style="margin-top:10px;font-size:11px;color:var(--muted);">
+          游戏名称：百鬼退散：凪 · 自动保存至本地浏览器
+        </div>
+      </div>
+    </section>
   </div>
 
-  <!-- 3选1 秘术弹窗 -->
-  <div class="modal-backdrop" id="relic-modal">
-    <div class="modal-card">
-      <div class="modal-title" id="modal-heading">魔物退散 · 择一秘术</div>
-      <div id="relic-choices" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-  </div>
+  <!-- 底部导航 -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="hunt" onclick="switchTab('hunt')"><span>⚔️</span><span>讨伐</span></button>
+    <button class="nav-btn" data-tab="log" onclick="switchTab('log')"><span>📜</span><span>手记</span></button>
+    <button class="nav-btn" data-tab="dex" onclick="switchTab('dex')"><span>📖</span><span>图鉴</span></button>
+    <button class="nav-btn" data-tab="shop" onclick="switchTab('shop')"><span>🏮</span><span>道具</span></button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span>⚙️</span><span>设置</span></button>
+  </nav>
 
   <script>
-    const STORAGE_KEY = 'hyakki_roguelike_v1';
+    const STORAGE_KEY = "hyakki_nagi_save_v1";
 
-    const MONSTER_POOL = [
-      { id: 'tengu', name: '夜行鸦天狗', emoji: '👺', tag: '疾风', baseHp: 62, baseAtk: 11 },
-      { id: 'kappa', name: '溪涧河童', emoji: '🐢', tag: '水袭', baseHp: 74, baseAtk: 10 },
-      { id: 'lantern', name: '提灯付丧神', emoji: '🏮', tag: '鬼火', baseHp: 58, baseAtk: 13 },
-      { id: 'oni', name: '赤鬼守卫', emoji: '👹', tag: '刚力', baseHp: 96, baseAtk: 15 },
-      { id: 'kitsune', name: '幻尾妖狐', emoji: '🦊', tag: '惑心', baseHp: 84, baseAtk: 14 }
+    const MONSTERS = [
+      { id: "chochin", name: "提灯小妖", emoji: "🏮", maxHp: 32, atk: 6, coin: 12, xp: 16, desc: "晃晃悠悠照亮樱径的小灯笼，怕清脆剑风。" },
+      { id: "kappa", name: "水边河童", emoji: "🐸", maxHp: 46, atk: 8, coin: 16, xp: 22, desc: "爱在夜雾里打盹，被惊醒后会挥一下小爪子。" },
+      { id: "kitsune", name: "狐火灵", emoji: "🦊", maxHp: 62, atk: 11, coin: 22, xp: 28, desc: "尾尖跳着幽蓝鬼火，动作轻巧但很友善。" },
+      { id: "karakasa", name: "唐伞怪", emoji: "☂️", maxHp: 80, atk: 13, coin: 28, xp: 35, desc: "单脚蹦跳的老伞精，喜欢在雨夜吓人一跳。" },
+      { id: "tengu", name: "山风天狗", emoji: "👺", maxHp: 105, atk: 16, coin: 36, xp: 45, desc: "御风而来的山林妖灵，招式大气却留有破绽。" },
+      { id: "oni", name: "夜樱大鬼", emoji: "👹", maxHp: 140, atk: 20, coin: 50, xp: 60, desc: "镇守深夜樱林的古鬼，退散后夜色格外清朗。" }
     ];
 
-    const RELIC_POOL = [
-      { id: 'keen_edge', name: '锋刃铭文', desc: '本局攻击力 +6', apply: (s) => { s.runAtkBonus += 6; } },
-      { id: 'crit_eye', name: '鬼眼破绽', desc: '本局暴击率 +14%', apply: (s) => { s.runCritBonus += 0.14; } },
-      { id: 'spirit_jar', name: '聚灵葫芦', desc: '灵力上限 +1，每次斩击额外 +1 灵力', apply: (s) => { s.maxSpirit = Math.min(6, s.maxSpirit + 1); s.slashSpiritGain += 1; } },
-      { id: 'jade_charm', name: '镇邪护身符', desc: '最大生命 +24，并立即回复 28 生命', apply: (s) => { s.maxHp += 24; s.hp = Math.min(s.maxHp, s.hp + 28); } },
-      { id: 'combo_scroll', name: '疾风连击卷', desc: '每 3 连击额外造成 18 点剑气伤害', apply: (s) => { s.comboBlast += 18; } },
-      { id: 'soul_magnet', name: '招魂铃铛', desc: '击败魔物额外获得 +4 魂玉', apply: (s) => { s.runSoulBonus += 4; } }
-    ];
-
-    const UPGRADE_POOL = [
-      { id: 'perm_atk', name: '刀匠淬火', desc: '永久基础攻击 +3', baseCost: 12, key: 'permAtk' },
-      { id: 'perm_hp', name: '武神气脉', desc: '永久最大生命 +15', baseCost: 12, key: 'permHp' },
-      { id: 'perm_crit', name: '心眼觉悟', desc: '永久暴击率 +4%', baseCost: 16, key: 'permCrit' }
-    ];
-
-    function defaultState() {
-      return {
-        soundOn: true,
-        permAtk: 0,
-        permHp: 0,
-        permCrit: 0,
-        soul: 0,
-        bestFloor: 1,
-        totalKills: 0,
-        codex: [],
-        quests: [
-          { id: 'q1', text: '累计讨伐 3 只魔物', target: 3, progress: 0, reward: 10, claimed: false },
-          { id: 'q2', text: '单局达成 5 连击', target: 5, progress: 0, reward: 12, claimed: false },
-          { id: 'q3', text: '推进至第 3 层或更高', target: 3, progress: 1, reward: 15, claimed: false }
-        ],
-        run: null
-      };
-    }
+    const DEFAULT_STATE = {
+      lv: 1,
+      xp: 0,
+      hp: 100,
+      maxHp: 100,
+      sp: 50,
+      maxSp: 50,
+      baseAtk: 14,
+      coins: 30,
+      stance: "normal",
+      streak: 0,
+      waveKills: 0,
+      totalKills: 0,
+      critCount: 0,
+      unlockedDex: ["chochin"],
+      sound: true,
+      currentEnemy: null,
+      quests: [
+        { id: "q1", text: "退散 3 只魔物", target: 3, progress: 0, reward: 25, claimed: false },
+        { id: "q2", text: "打出 2 次凪之会心", target: 2, progress: 0, reward: 30, claimed: false },
+        { id: "q3", text: "完成 1 段夜幕（5 讨伐）", target: 5, progress: 0, reward: 45, claimed: false }
+      ]
+    };
 
     let state = loadState();
     let audioCtx = null;
@@ -803,28 +912,65 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return initNewRun(defaultState());
-        const parsed = { ...defaultState(), ...JSON.parse(raw) };
-        if (!parsed.run) return initNewRun(parsed);
-        return parsed;
+        if (!raw) return initFresh();
+        const parsed = JSON.parse(raw);
+        const merged = { ...DEFAULT_STATE, ...parsed };
+        if (!merged.currentEnemy) merged.currentEnemy = spawnEnemy(merged);
+        return merged;
       } catch {
-        return initNewRun(defaultState());
+        return initFresh();
       }
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function initFresh() {
+      const s = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      s.currentEnemy = spawnEnemy(s);
+      return s;
     }
 
-    function playTone(freq = 440, duration = 0.09, type = 'triangle') {
-      if (!state.soundOn) return;
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function spawnEnemy(s = state) {
+      const poolIndex = Math.min(MONSTERS.length - 1, Math.floor(s.totalKills / 2));
+      const candidates = MONSTERS.slice(0, poolIndex + 1);
+      const tpl = candidates[Math.floor(Math.random() * candidates.length)];
+      const scale = 1 + (s.lv - 1) * 0.14;
+      const maxHp = Math.round(tpl.maxHp * scale);
+      return {
+        ...tpl,
+        maxHp,
+        hp: maxHp,
+        atk: Math.round(tpl.atk * (1 + (s.lv - 1) * 0.08))
+      };
+    }
+
+    function getDexBonusRate() {
+      return state.unlockedDex.length * 0.04; // 每解锁1只图鉴 +4% 攻击
+    }
+
+    function getTotalAtk() {
+      return Math.round(state.baseAtk * (1 + getDexBonusRate()));
+    }
+
+    function xpNeeded(lv) {
+      return Math.round(40 * Math.pow(1.28, lv - 1));
+    }
+
+    // 简易音效
+    function playTone(freq = 520, duration = 0.08, type = "triangle") {
+      if (!state.sound) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -833,394 +979,337 @@
       } catch {}
     }
 
-    function toggleSound() {
-      state.soundOn = !state.soundOn;
-      document.getElementById('sound-toggle').textContent = state.soundOn ? '🔊' : '🔇';
+    // 凪之会心游标动画
+    let cursorPos = 0;
+    let cursorDir = 1;
+    function tickCursor() {
+      cursorPos += cursorDir * 1.45;
+      if (cursorPos >= 96) { cursorPos = 96; cursorDir = -1; }
+      if (cursorPos <= 0) { cursorPos = 0; cursorDir = 1; }
+      const el = document.getElementById("timingCursor");
+      if (el) el.style.left = cursorPos + "%";
+      requestAnimationFrame(tickCursor);
+    }
+
+    function isInSweetSpot() {
+      return cursorPos >= 54 && cursorPos <= 78;
+    }
+
+    function setStance(mode) {
+      state.stance = mode;
+      document.getElementById("stanceNormal").classList.toggle("active", mode === "normal");
+      document.getElementById("stanceNagi").classList.toggle("active", mode === "nagi");
       saveState();
     }
 
-    function dismissSplash() {
-      document.getElementById('splash-screen').classList.add('hide');
-      playTone(523.25, 0.12, 'sine');
+    function spawnFloatText(text, color, xPercent = 68) {
+      const box = document.getElementById("sceneBox");
+      const tag = document.createElement("div");
+      tag.className = "float-text";
+      tag.textContent = text;
+      tag.style.color = color;
+      tag.style.left = xPercent + "%";
+      tag.style.top = "68px";
+      box.appendChild(tag);
+      setTimeout(() => tag.remove(), 760);
     }
 
-    setTimeout(() => {
-      const el = document.getElementById('splash-screen');
-      if (el && !el.classList.contains('hide')) el.classList.add('hide');
-    }, 1800);
+    function doEncounter() {
+      const scene = document.getElementById("sceneBox");
+      const enemyEl = document.getElementById("enemySprite");
+      scene.classList.remove("lunge");
+      void scene.offsetWidth;
+      scene.classList.add("lunge");
+      setTimeout(() => scene.classList.remove("lunge"), 200);
 
-    function initNewRun(targetState) {
-      const maxHp = 100 + targetState.permHp;
-      targetState.run = {
-        floor: 1,
-        streak: 0,
-        combo: 0,
-        shield: 0,
-        spirit: 1,
-        maxSpirit: 4,
-        slashSpiritGain: 1,
-        comboBlast: 0,
-        runAtkBonus: 0,
-        runCritBonus: 0,
-        runSoulBonus: 0,
-        relics: [],
-        maxHp,
-        hp: maxHp,
-        enemy: spawnEnemy(1),
-        logs: ['夜幕降临，拔刀迎战百鬼。']
-      };
-      updateQuestProgress('q3', 1);
-      return targetState;
-    }
-
-    function spawnEnemy(floor) {
-      const tpl = MONSTER_POOL[(floor - 1 + Math.floor(Math.random() * MONSTER_POOL.length)) % MONSTER_POOL.length];
-      const scale = 1 + (floor - 1) * 0.24;
-      const maxHp = Math.round(tpl.baseHp * scale);
-      const atk = Math.round(tpl.baseAtk * (1 + (floor - 1) * 0.18));
-      return {
-        id: tpl.id,
-        name: floor % 5 === 0 ? `百鬼头目·${tpl.name}` : tpl.name,
-        emoji: tpl.emoji,
-        tag: floor % 5 === 0 ? '头目' : tpl.tag,
-        hp: maxHp,
-        maxHp,
-        atk,
-        intentDmg: atk
-      };
-    }
-
-    function getTotalAtk() {
-      return 18 + state.permAtk + state.run.runAtkBonus + Math.floor(state.run.combo * 1.5);
-    }
-
-    function getTotalCrit() {
-      return Math.min(0.85, 0.15 + state.permCrit + state.run.runCritBonus);
-    }
-
-    function addLog(msg) {
-      state.run.logs.unshift(msg);
-      if (state.run.logs.length > 18) state.run.logs.pop();
-    }
-
-    function showFloat(targetSpriteId, text, isCrit = false) {
-      const box = document.getElementById(targetSpriteId);
-      if (!box) return;
-      const el = document.createElement('div');
-      el.className = 'float-dmg' + (isCrit ? ' crit' : '');
-      el.textContent = text;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 760);
-    }
-
-    function hitAnim(targetSpriteId) {
-      const box = document.getElementById(targetSpriteId);
-      if (!box) return;
-      box.classList.add('hit');
-      setTimeout(() => box.classList.remove('hit'), 160);
-    }
-
-    function calcDamage(mult = 1) {
-      const crit = Math.random() < getTotalCrit();
-      const raw = getTotalAtk() * mult * (crit ? 1.65 : 1);
-      return { dmg: Math.max(1, Math.round(raw)), crit };
-    }
-
-    function playerSlash() {
-      const r = state.run;
-      r.combo += 1;
-      updateQuestProgress('q2', r.combo);
-      r.spirit = Math.min(r.maxSpirit, r.spirit + r.slashSpiritGain);
-
-      const { dmg, crit } = calcDamage(1.0);
-      let totalDmg = dmg;
-      let extraMsg = '';
-
-      if (r.comboBlast > 0 && r.combo % 3 === 0) {
-        totalDmg += r.comboBlast;
-        extraMsg = `（连击剑气 +${r.comboBlast}）`;
+      let useNagi = state.stance === "nagi" && state.sp >= 15;
+      if (state.stance === "nagi" && state.sp < 15) {
+        useNagi = false;
+        spawnFloatText("灵力稍浅，改用常式", "#74b9ff", 28);
       }
-
-      r.enemy.hp = Math.max(0, r.enemy.hp - totalDmg);
-      playTone(crit ? 784 : 587, 0.09, 'sawtooth');
-      hitAnim('enemy-sprite');
-      showFloat('enemy-sprite', (crit ? '暴击 ' : '-') + totalDmg, crit);
-      addLog(`<strong>拔刀斩击</strong>造成 ${totalDmg} 点伤害${extraMsg}，连击 ${r.combo}。`);
-
-      afterPlayerAction();
-    }
-
-    function playerIaido() {
-      const r = state.run;
-      if (r.spirit < 2) return;
-      r.spirit -= 2;
-      r.combo += 1;
-      updateQuestProgress('q2', r.combo);
-
-      const { dmg, crit } = calcDamage(2.1);
-      r.enemy.hp = Math.max(0, r.enemy.hp - dmg);
-      document.getElementById('battle-stage').classList.add('shake');
-      setTimeout(() => document.getElementById('battle-stage').classList.remove('shake'), 240);
-
-      playTone(880, 0.14, 'square');
-      hitAnim('enemy-sprite');
-      showFloat('enemy-sprite', '一闪 -' + dmg, true);
-      addLog(`<strong>居合·一闪</strong>贯体而出，造成 ${dmg} 点${crit ? '会心' : ''}伤害！`);
-
-      afterPlayerAction();
-    }
-
-    function playerGuard() {
-      const r = state.run;
-      r.spirit = Math.min(r.maxSpirit, r.spirit + 2);
-      r.shield += 14;
-      playTone(392, 0.1, 'sine');
-      showFloat('player-sprite', '护盾 +14', false);
-      addLog(`<strong>凝神调息</strong>获得 +2 灵力与 14 点护盾。`);
-      afterPlayerAction();
-    }
-
-    function afterPlayerAction() {
-      const r = state.run;
-      if (r.enemy.hp <= 0) {
-        onEnemyDefeated();
-        return;
-      }
-      enemyTurn();
-    }
-
-    function enemyTurn() {
-      const r = state.run;
-      const incoming = r.enemy.intentDmg;
-      let dmgToHp = incoming;
-
-      if (r.shield > 0) {
-        const absorbed = Math.min(r.shield, incoming);
-        r.shield -= absorbed;
-        dmgToHp = incoming - absorbed;
-      }
-
-      if (dmgToHp > 0) {
-        r.hp = Math.max(0, r.hp - dmgToHp);
-        hitAnim('player-sprite');
-        showFloat('player-sprite', '-' + dmgToHp, false);
-        playTone(196, 0.12, 'sawtooth');
-        addLog(`${r.enemy.name}发动攻击，造成 ${dmgToHp} 点伤害。`);
+      if (useNagi) {
+        state.sp -= 15;
       } else {
-        addLog(`${r.enemy.name}的攻击被护盾完全化解！`);
+        state.sp = Math.min(state.maxSp, state.sp + 5);
       }
 
-      if (r.hp <= 0) {
-        addLog(`勇者力竭倒下，本局推进至第 ${r.floor} 层。`);
-        saveState();
-        renderAll();
-        setTimeout(() => {
-          if (confirm(`你在第 ${r.floor} 层倒下了！是否立即开启新一轮讨伐？`)) {
-            startNewRun(false);
-          }
-        }, 120);
-        return;
+      const sweet = isInSweetSpot();
+      let dmg = getTotalAtk();
+      if (useNagi) dmg = Math.round(dmg * 1.55);
+      if (sweet) {
+        dmg = Math.round(dmg * 1.6);
+        state.streak += 1;
+        state.critCount += 1;
+        updateQuest("q2", 1);
+        playTone(880, 0.11, "sine");
+        spawnFloatText(`凪之会心 -${dmg}!`, "#ffd166", 66);
+      } else {
+        state.streak = 0;
+        playTone(useNagi ? 640 : 460, 0.08, "triangle");
+        spawnFloatText(`-${dmg}`, useNagi ? "#74b9ff" : "#fff", 68);
       }
 
-      r.enemy.intentDmg = Math.max(6, Math.round(r.enemy.atk * (0.85 + Math.random() * 0.35)));
-      saveState();
-      renderAll();
-    }
+      enemyEl.classList.remove("hit");
+      void enemyEl.offsetWidth;
+      enemyEl.classList.add("hit");
 
-    function onEnemyDefeated() {
-      const r = state.run;
-      const gainedSoul = 5 + Math.floor(r.floor * 1.5) + r.runSoulBonus;
-      state.soul += gainedSoul;
-      state.totalKills += 1;
-      r.streak += 1;
-      if (!state.codex.includes(r.enemy.id)) {
-        state.codex.push(r.enemy.id);
+      const enemy = state.currentEnemy;
+      enemy.hp -= dmg;
+
+      let logMsg = `${sweet ? "【凪之会心】" : ""}${useNagi ? "凪式居合" : "轻剑"}击中「${enemy.name}」，造成 ${dmg} 点伤害。`;
+
+      if (enemy.hp <= 0) {
+        // 魔物退散
+        enemy.hp = 0;
+        state.totalKills += 1;
+        state.waveKills += 1;
+        state.coins += enemy.coin;
+        state.xp += enemy.xp;
+        updateQuest("q1", 1);
+        updateQuest("q3", 1);
+
+        if (!state.unlockedDex.includes(enemy.id)) {
+          state.unlockedDex.push(enemy.id);
+          logMsg += ` 新解锁图鉴【${enemy.name}】！`;
+        }
+        logMsg += ` 获得 ${enemy.coin} 文钱与 ${enemy.xp} 修为。`;
+
+        // 夜幕进度结算
+        if (state.waveKills >= 5) {
+          state.waveKills = 0;
+          const bonus = 25;
+          state.coins += bonus;
+          state.hp = Math.min(state.maxHp, state.hp + Math.round(state.maxHp * 0.25));
+          logMsg += ` 夜幕圆满，额外获赠 ${bonus} 文钱并回满一点元气！`;
+        }
+
+        // 升级判定
+        while (state.xp >= xpNeeded(state.lv)) {
+          state.xp -= xpNeeded(state.lv);
+          state.lv += 1;
+          state.maxHp += 15;
+          state.maxSp += 8;
+          state.baseAtk += 3;
+          state.hp = state.maxHp;
+          state.sp = state.maxSp;
+          logMsg += ` 勇者升至 Lv.${state.lv}！`;
+          playTone(1046, 0.14, "triangle");
+        }
+
+        state.currentEnemy = spawnEnemy(state);
+      } else {
+        // 魔物轻击
+        const counter = Math.max(2, enemy.atk - Math.floor(state.lv * 1.2));
+        state.hp = Math.max(15, state.hp - counter); // 轻松向：保留最低15体力，不卡死
+        spawnFloatText(`-${counter}`, "#ff7b7b", 22);
+        logMsg += ` 「${enemy.name}」回敬 ${counter} 点轻伤。`;
       }
 
-      updateQuestProgress('q1', state.totalKills);
-      addLog(`讨伐<strong>${r.enemy.name}</strong>成功！获得 +${gainedSoul} 魂玉。`);
-
-      r.floor += 1;
-      if (r.floor > state.bestFloor) state.bestFloor = r.floor;
-      updateQuestProgress('q3', r.floor);
-
-      // 小幅回血
-      const heal = 10;
-      r.hp = Math.min(r.maxHp, r.hp + heal);
-      r.enemy = spawnEnemy(r.floor);
-      saveState();
+      setLog(logMsg);
       renderAll();
-      openRelicModal();
+      saveState();
     }
 
-    function openRelicModal() {
-      const pool = [...RELIC_POOL].sort(() => Math.random() - 0.5).slice(0, 3);
-      const wrap = document.getElementById('relic-choices');
-      wrap.innerHTML = '';
-      pool.forEach((relic) => {
-        const div = document.createElement('div');
-        div.className = 'relic-choice';
-        div.innerHTML = `<div class="relic-name"><span>${relic.name}</span><span class="pill">秘术</span></div><div class="relic-desc">${relic.desc}</div>`;
-        div.onclick = () => {
-          relic.apply(state.run);
-          state.run.relics.push(relic);
-          addLog(`习得秘术<strong>【${relic.name}】</strong>。`);
-          document.getElementById('relic-modal').classList.remove('open');
-          saveState();
-          renderAll();
-        };
-        wrap.appendChild(div);
-      });
-      document.getElementById('relic-modal').classList.add('open');
+    function updateQuest(qid, delta) {
+      const q = state.quests.find(item => item.id === qid);
+      if (!q || q.claimed) return;
+      q.progress = Math.min(q.target, q.progress + delta);
     }
 
-    function updateQuestProgress(qid, val) {
-      const q = state.quests.find((item) => item.id === qid);
-      if (!q) return;
-      q.progress = Math.max(q.progress, val);
-      if (q.progress >= q.target && !q.claimed) {
-        q.claimed = true;
-        state.soul += q.reward;
-        addLog(`完成委托<strong>「${q.text}」</strong>，领取 +${q.reward} 魂玉！`);
+    function claimQuest(qid) {
+      const q = state.quests.find(item => item.id === qid);
+      if (!q || q.claimed || q.progress < q.target) return;
+      q.claimed = true;
+      state.coins += q.reward;
+      playTone(784, 0.12, "sine");
+      setLog(`领取委托奖励：+${q.reward} 文钱。`);
+      renderAll();
+      saveState();
+    }
+
+    function buyShopItem(key) {
+      if (key === "tea") {
+        if (state.coins < 15) return setLog("文钱还差一点，去樱径逛逛吧。");
+        state.coins -= 15;
+        state.hp = Math.min(state.maxHp, state.hp + 45);
+        state.sp = Math.min(state.maxSp, state.sp + 25);
+        playTone(660, 0.1, "sine");
+        setLog("喝下温热樱茶，体力 +45、灵力 +25。");
+      } else if (key === "blade") {
+        if (state.coins < 40) return setLog("文钱不足 40，再退散几只魔物看看。");
+        state.coins -= 40;
+        state.baseAtk += 4;
+        playTone(740, 0.1, "triangle");
+        setLog("打磨佩刀，基础攻击 +4。");
+      } else if (key === "charm") {
+        if (state.coins < 55) return setLog("文钱不足 55。");
+        state.coins -= 55;
+        state.maxHp += 20;
+        state.hp = state.maxHp;
+        state.maxSp += 10;
+        state.sp = state.maxSp;
+        playTone(820, 0.1, "sine");
+        setLog("供奉凪之护符，最大体力 +20、最大灵力 +10。");
       }
-    }
-
-    function buyUpgrade(up) {
-      const lv = state[up.key] || 0;
-      const step = up.key === 'permAtk' ? Math.floor(lv / 3) : up.key === 'permHp' ? Math.floor(lv / 15) : Math.floor(lv / 0.04);
-      const cost = up.baseCost + step * 8;
-      if (state.soul < cost) return;
-      state.soul -= cost;
-      if (up.key === 'permAtk') state.permAtk += 3;
-      if (up.key === 'permHp') {
-        state.permHp += 15;
-        state.run.maxHp += 15;
-        state.run.hp += 15;
-      }
-      if (up.key === 'permCrit') state.permCrit += 0.04;
-      playTone(660, 0.12, 'triangle');
+      renderAll();
       saveState();
-      renderAll();
     }
 
-    function startNewRun(askConfirm) {
-      if (askConfirm && !confirm('确定放弃当前进度并重新开始一局？')) return;
-      initNewRun(state);
-      saveState();
-      renderAll();
-    }
-
-    function switchTab(tabName, btnEl) {
-      document.querySelectorAll('.tab-view').forEach((v) => v.classList.remove('active'));
-      document.getElementById('tab-' + tabName).classList.add('active');
-      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-      renderAll();
-    }
-
-    function exportSave() {
-      const text = JSON.stringify(state);
-      navigator.clipboard?.writeText(text).catch(() => {});
-      document.getElementById('save-msg').textContent = '已生成存档 JSON（若未自动复制可手动长按复制）：' + text.slice(0, 72) + '...';
-    }
-
-    function resetAllData() {
-      if (!confirm('将清空魂玉、永久强化与图鉴记录，确定吗？')) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = initNewRun(defaultState());
-      saveState();
-      renderAll();
+    function setLog(msg) {
+      document.getElementById("logBox").textContent = msg;
     }
 
     function renderAll() {
-      const r = state.run;
-      document.getElementById('run-stage-pill').textContent = `第 ${r.floor} 层`;
-      document.getElementById('streak-pill').textContent = `连胜 ${r.streak}`;
-      document.getElementById('stat-atk').textContent = getTotalAtk();
-      document.getElementById('stat-crit').textContent = Math.round(getTotalCrit() * 100) + '%';
-      document.getElementById('stat-soul').textContent = state.soul;
+      const bonusPct = Math.round(getDexBonusRate() * 100);
+      document.getElementById("heroSub").textContent =
+        `Lv.${state.lv} 除妖人 · 攻击 ${getTotalAtk()}（图鉴 +${bonusPct}%）`;
+      document.getElementById("coinPill").textContent = `文钱 ${state.coins}`;
 
-      const doneQuests = state.quests.filter((q) => q.claimed).length;
-      document.getElementById('quest-progress').textContent = `${doneQuests}/${state.quests.length}`;
+      document.getElementById("hpBar").style.width = `${(state.hp / state.maxHp) * 100}%`;
+      document.getElementById("hpText").textContent = `${state.hp}/${state.maxHp}`;
+      document.getElementById("spBar").style.width = `${(state.sp / state.maxSp) * 100}%`;
+      document.getElementById("spText").textContent = `${state.sp}/${state.maxSp}`;
+      const need = xpNeeded(state.lv);
+      document.getElementById("xpBar").style.width = `${Math.min(100, (state.xp / need) * 100)}%`;
+      document.getElementById("xpText").textContent = `${state.xp}/${need}`;
 
-      document.getElementById('enemy-emoji').textContent = r.enemy.emoji;
-      document.getElementById('enemy-name').textContent = r.enemy.name;
-      document.getElementById('enemy-tag').textContent = r.enemy.tag;
-      document.getElementById('enemy-intent').textContent = `意图：斩击 ${r.enemy.intentDmg}`;
-      document.getElementById('enemy-sprite').textContent = r.enemy.emoji;
+      const e = state.currentEnemy;
+      document.getElementById("enemyEmoji").textContent = e.emoji;
+      document.getElementById("enemyHpBar").style.width = `${Math.max(0, (e.hp / e.maxHp) * 100)}%`;
+      document.getElementById("waveTag").textContent = `夜幕进度 ${state.waveKills}/5 · ${e.name}`;
+      document.getElementById("streakTag").textContent = `连斩 ${state.streak}`;
+      document.getElementById("nagiBadge").textContent = state.streak >= 3 ? "凪 · 意境" : "凪 · 闲适";
+      document.getElementById("soundBtn").textContent = state.sound ? "♪" : "✕";
 
-      const pPct = Math.max(0, Math.min(100, (r.hp / r.maxHp) * 100));
-      const ePct = Math.max(0, Math.min(100, (r.enemy.hp / r.enemy.maxHp) * 100));
-      document.getElementById('player-hp-bar').style.width = pPct + '%';
-      document.getElementById('enemy-hp-bar').style.width = ePct + '%';
-      document.getElementById('player-hp-text').textContent = `${r.hp} / ${r.maxHp}` + (r.shield > 0 ? ` (+${r.shield}盾)` : '');
-      document.getElementById('enemy-hp-text').textContent = `${r.enemy.hp} / ${r.enemy.maxHp}`;
-
-      document.getElementById('combo-count').textContent = r.combo;
-      const pipsEl = document.getElementById('spirit-pips');
-      pipsEl.innerHTML = '';
-      for (let i = 0; i < r.maxSpirit; i++) {
-        const pip = document.createElement('div');
-        pip.className = 'pip' + (i < r.spirit ? ' active' : '');
-        pipsEl.appendChild(pip);
-      }
-
-      document.getElementById('btn-iaido').disabled = r.spirit < 2;
-      document.getElementById('run-relics-count').textContent = `已得秘术 ${r.relics.length}`;
-
-      document.getElementById('battle-log').innerHTML = r.logs
-        .map((line) => `<div class="log-line">${line}</div>`)
-        .join('');
-
-      // 手记
-      const relicsWrap = document.getElementById('active-relics-list');
-      relicsWrap.innerHTML = r.relics.length
-        ? r.relics.map((x) => `<div class="mini-item"><strong>${x.name}</strong><div style="color:var(--text-muted);margin-top:3px;">${x.desc}</div></div>`).join('')
-        : '<div class="mini-item" style="grid-column:span 2;color:var(--text-muted);">击败魔物后可从三选一秘术中挑选流派增益。</div>';
-
-      document.getElementById('quest-list').innerHTML = state.quests
-        .map((q) => `<div class="mini-item" style="display:flex;justify-content:space-between;align-items:center;">
-          <span>${q.text}（${Math.min(q.progress, q.target)}/${q.target}）</span>
-          <span class="pill">${q.claimed ? '已领 +' + q.reward + '魂玉' : '奖励 ' + q.reward + '魂玉'}</span>
-        </div>`)
-        .join('');
-
-      // 图鉴
-      document.getElementById('codex-list').innerHTML = MONSTER_POOL
-        .map((m) => {
-          const unlocked = state.codex.includes(m.id);
-          return `<div class="mini-item ${unlocked ? '' : 'locked'}">
-            <div>${unlocked ? m.emoji : '❓'} <strong>${unlocked ? m.name : '未知百鬼'}</strong></div>
-            <div style="color:var(--text-muted);margin-top:4px;">${unlocked ? `特性：${m.tag} · 基础攻 ${m.baseAtk}` : '击败对应魔物后解锁'}</div>
-          </div>`;
-        })
-        .join('');
-
-      // 神龛强化
-      document.getElementById('soul-shop-label').textContent = `魂玉 ${state.soul}`;
-      document.getElementById('upgrade-list').innerHTML = UPGRADE_POOL
-        .map((up) => {
-          const lv = state[up.key] || 0;
-          const step = up.key === 'permAtk' ? Math.floor(lv / 3) : up.key === 'permHp' ? Math.floor(lv / 15) : Math.floor(lv / 0.04);
-          const cost = up.baseCost + step * 8;
-          return `<div class="mini-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      // 委托列表
+      const qList = document.getElementById("questList");
+      const claimedCount = state.quests.filter(q => q.claimed).length;
+      document.getElementById("questProgressText").textContent = `${claimedCount} / ${state.quests.length}`;
+      qList.innerHTML = state.quests.map(q => {
+        const ready = q.progress >= q.target && !q.claimed;
+        const btnText = q.claimed ? "已领" : ready ? `领 +${q.reward}` : `${q.progress}/${q.target}`;
+        return `
+          <div class="quest-item">
             <div>
-              <strong>${up.name}</strong>
-              <div style="color:var(--text-muted);margin-top:2px;">${up.desc}</div>
+              <div>${q.text}</div>
+              <div style="color:var(--muted);font-size:11px;">赏钱 +${q.reward} 文钱</div>
             </div>
-            <button class="btn-sm gold" ${state.soul < cost ? 'disabled' : ''} onclick='buyUpgrade(${JSON.stringify(up)})'>
-              ${cost} 魂玉
-            </button>
-          </div>`;
-        })
-        .join('');
+            <button class="mini-btn ${ready ? "gold" : ""}" ${ready ? "" : "disabled"} onclick="claimQuest('${q.id}')">${btnText}</button>
+          </div>
+        `;
+      }).join("");
 
-      // 设置
-      document.getElementById('best-floor-text').textContent = state.bestFloor;
-      document.getElementById('total-kills-text').textContent = state.totalKills;
+      // 图鉴列表
+      document.getElementById("dexCountText").textContent = `${state.unlockedDex.length} / ${MONSTERS.length}`;
+      document.getElementById("dexList").innerHTML = MONSTERS.map(m => {
+        const known = state.unlockedDex.includes(m.id);
+        return `
+          <div class="dex-item">
+            <div>
+              <div style="font-weight:700;">${known ? `${m.emoji} ${m.name}` : "？ 未知妖灵"}</div>
+              <div style="color:var(--muted);font-size:11px;">${known ? m.desc : "在夜幕讨伐中相遇后解锁"}</div>
+            </div>
+            <span style="color:${known ? "var(--gold)" : "var(--muted)"};font-size:11px;">${known ? "已收录" : "未遇"}</span>
+          </div>
+        `;
+      }).join("");
+
+      // 道具列表
+      document.getElementById("shopList").innerHTML = `
+        <div class="shop-item">
+          <div>
+            <div style="font-weight:700;">🍵 樱花温茶</div>
+            <div style="color:var(--muted);font-size:11px;">恢复 45 体力、25 灵力</div>
+          </div>
+          <button class="mini-btn gold" onclick="buyShopItem('tea')">15 文钱</button>
+        </div>
+        <div class="shop-item">
+          <div>
+            <div style="font-weight:700;">⚔️ 砥石磨刀</div>
+            <div style="color:var(--muted);font-size:11px;">永久提升基础攻击 +4</div>
+          </div>
+          <button class="mini-btn gold" onclick="buyShopItem('blade')">40 文钱</button>
+        </div>
+        <div class="shop-item">
+          <div>
+            <div style="font-weight:700;">🎐 凪之护符</div>
+            <div style="color:var(--muted);font-size:11px;">最大体力 +20、最大灵力 +10 并回满</div>
+          </div>
+          <button class="mini-btn gold" onclick="buyShopItem('charm')">55 文钱</button>
+        </div>
+      `;
     }
 
+    function switchTab(tab) {
+      const tabs = ["hunt", "log", "dex", "shop", "settings"];
+      tabs.forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+    }
+
+    function exportSave() {
+      document.getElementById("saveTextarea").value = JSON.stringify(state, null, 2);
+    }
+
+    function importSave() {
+      try {
+        const raw = document.getElementById("saveTextarea").value.trim();
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state = { ...initFresh(), ...parsed };
+        if (!state.currentEnemy) state.currentEnemy = spawnEnemy(state);
+        saveState();
+        renderAll();
+        setLog("已导入存档。");
+      } catch {
+        setLog("存档格式有误，请检查 JSON 内容。");
+      }
+    }
+
+    function resetSave() {
+      state = initFresh();
+      saveState();
+      renderAll();
+      setLog("已重置为全新开局。");
+    }
+
+    // 樱花花瓣点缀
+    function spawnPetal() {
+      const box = document.getElementById("sceneBox");
+      if (!box) return;
+      const p = document.createElement("div");
+      p.className = "sakura-petal";
+      p.style.left = Math.random() * 100 + "%";
+      p.style.animationDuration = (3.5 + Math.random() * 2.5) + "s";
+      box.appendChild(p);
+      setTimeout(() => p.remove(), 6200);
+    }
+
+    document.getElementById("soundBtn").addEventListener("click", () => {
+      state.sound = !state.sound;
+      saveState();
+      renderAll();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !document.getElementById("tab-hunt").classList.contains("hidden")) {
+        e.preventDefault();
+        doEncounter();
+      }
+    });
+
+    // 开屏淡出
+    setTimeout(() => {
+      document.getElementById("splash").classList.add("hide");
+    }, 1500);
+
+    setStance(state.stance || "normal");
     renderAll();
+    requestAnimationFrame(tickCursor);
+    setInterval(spawnPetal, 750);
   </script>
 </body>
 </html>
